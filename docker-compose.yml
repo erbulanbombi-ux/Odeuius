@@ -1,0 +1,14 @@
+services:
+  odeuius:
+    build: .
+    image: odeuius:local
+    env_file:
+      - .env
+    volumes:
+      - ./.odeuius:/workspace/.odeuius
+      - ./:/workspace
+    working_dir: /workspace
+    entrypoint: ["python", "/app/run_agent.py"]
+    command: ["--check-config"]
+    stdin_open: true
+    tty: true

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 from typing import Any
 
 
@@ -9,7 +10,8 @@ class SessionMemory:
     """Append-only JSONL conversation storage with no external service."""
 
     def __init__(self, state_dir: Path, session: str) -> None:
-        self.path = state_dir / "sessions" / f"{session}.jsonl"
+        safe_session = re.sub(r"[^a-zA-Z0-9_.-]+", "_", session).strip(".") or "default"
+        self.path = state_dir / "sessions" / f"{safe_session}.jsonl"
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def load(self, limit: int = 30) -> list[dict[str, Any]]:

@@ -24,20 +24,24 @@ def main() -> int:
         print(f"workspace: {settings.workspace}\nmodel: {settings.model}\nbase_url: {settings.base_url}\napi_key: {'configured' if settings.api_key else 'missing'}")
         return 0
     agent = OdeuiusAgent(settings, session=args.session, approve=_approve)
-    if args.message:
-        print(agent.ask(args.message))
-        return 0
-    print("Odeuius. Type /exit to quit. Writes and commands require approval.")
-    while True:
-        try:
-            message = input("you> ").strip()
-        except (EOFError, KeyboardInterrupt):
-            print()
+    try:
+        if args.message:
+            print(agent.ask(args.message))
             return 0
-        if message in {"/exit", "/quit"}:
-            return 0
-        if message:
-            print(f"odeuius> {agent.ask(message)}")
+        print("Odeuius. Type /exit to quit. Writes and commands require approval.")
+        while True:
+            try:
+                message = input("you> ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return 0
+            if message in {"/exit", "/quit"}:
+                return 0
+            if message:
+                print(f"odeuius> {agent.ask(message)}")
+    except RuntimeError as error:
+        print(f"error: {error}")
+        return 1
 
 
 if __name__ == "__main__":

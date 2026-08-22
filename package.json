@@ -1,0 +1,17 @@
+{
+  "name": "odeuius",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first coding agent",
+  "scripts": {
+    "setup": "sh ./setup.sh",
+    "start": "python run_agent.py",
+    "check": "python run_agent.py --check-config",
+    "compile": "python -m compileall -q odeuius_core run_agent.py",
+    "test": "python -m unittest discover -s tests -v",
+    "test-js": "node tests-js/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -16,11 +16,20 @@ class OpenAICompatibleProvider:
         if not self.api_key:
             raise RuntimeError("Set ODEUIUS_API_KEY (or OPENAI_API_KEY) before starting a model session.")
         payload = json.dumps({"model": self.model, "messages": messages, "tools": tools, "tool_choice": "auto"}).encode("utf-8")
-        request = Request(f"{self.base_url}/chat/completions", data=payload, method="POST", headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
+        request = Request(
+            f"{self.base_url}/chat/completions",
+            data=payload,
+            method="POST",
+            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+        )
         try:
             with urlopen(request, timeout=90) as response:
-                return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]
+                data = json.loads(response.read().decode("utf-8"))
+                return data["choices"][0]["message"]
         except HTTPError as error:
-            raise RuntimeError(f"Provider returned HTTP {error.code}: {error.read().decode('utf-8', 'replace')[:500]}") from error
+            details = error.read().decode("utf-8", "replace")[:500]
+            raise RuntimeError(f"Provider returned HTTP {error.code}: {details}") from error
         except URLError as error:
             raise RuntimeError(f"Could not reach model provider: {error.reason}") from error
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError) as error:
+            raise RuntimeError("Provider returned an invalid chat-completions response.") from error

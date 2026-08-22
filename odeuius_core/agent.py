@@ -29,10 +29,17 @@ class OdeuiusAgent:
                 self.memory.append({"role": "assistant", "content": answer})
                 return answer
             for call in calls:
+                function = call.get("function") or {}
+                name = function.get("name")
+                if not name or not call.get("id"):
+                    messages.append({"role": "tool", "tool_call_id": call.get("id", "invalid"), "content": "Invalid tool call returned by the model."})
+                    continue
                 try:
-                    arguments = json.loads(call["function"]["arguments"])
-                except json.JSONDecodeError:
+                    arguments = json.loads(function.get("arguments", "{}"))
+                except (json.JSONDecodeError, TypeError):
                     arguments = {}
-                output = self.tools.call(call["function"]["name"], arguments)
+                if not isinstance(arguments, dict):
+                    arguments = {}
+                output = self.tools.call(name, arguments)
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": output})
         return "Stopped after eight tool calls; please review the intermediate results."
