@@ -1,5 +1,4 @@
 # Odeuius Agent
-  <img src="assets/banner.png" alt="Odeuius Agent" width="100%">
 </p>
 
 # Odeuius Agent ☤
