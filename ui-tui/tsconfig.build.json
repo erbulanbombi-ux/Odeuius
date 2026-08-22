@@ -1,8 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "paths": {
-      "@Odeuius/ink": ["src/types/Odeuius-ink.d.ts"]
-    }
-  }
-}
