@@ -1,10 +1,15 @@
 # Local secrets and runtime state
 .env
 .odeuius/
+*.db
 
 # Local personal experiments and recovered import staging
-my-hermes-agent/
 .odeuius-import-stage/
+my-hermes-agent/.env
+my-hermes-agent/odeuius.db
+my-hermes-agent/venv/
+my-hermes-agent/__pycache__/
+my-hermes-agent/**/*.py[cod]
 
 # Python tooling
 __pycache__/

@@ -105,6 +105,7 @@ For more context, see the upstream Astral reports: [astral-sh/uv#13553](https://
 
 ```bash
 Odeuius              # Interactive CLI — start a conversation
+Odeuius "message"    # One-shot request
 Odeuius model        # Choose your LLM provider and model
 Odeuius tools        # Configure which tools are enabled
 Odeuius config set   # Set individual config values
@@ -114,6 +115,32 @@ Odeuius setup        # Run the full setup wizard (configures everything at once)
 Odeuius claw migrate # Migrate from OpenClaw (if coming from OpenClaw)
 Odeuius update       # Update to the latest version
 Odeuius doctor       # Diagnose any issues
+```
+
+The current local-first build provides an OpenAI-compatible model client, workspace tools, approval prompts, and JSONL session memory. During an interactive session, use:
+
+```text
+/new [name]          Start a new session
+/reset               Clear the current session
+/sessions            List saved sessions
+/history [query]     Show or search current session history
+/exit                Leave the CLI
+```
+
+Telegram, Discord, scheduled automations, skills, MCP, and additional provider integrations are planned extensions of this core.
+
+### Telegram on Windows
+
+To keep the Telegram bot running after closing PowerShell, start it in the background:
+
+```powershell
+.\start-telegram-background.ps1
+```
+
+The bot writes output to `.odeuius/telegram-bot.out.log` and errors to `.odeuius/telegram-bot.err.log`. Stop it with:
+
+```powershell
+.\stop-telegram-background.ps1
 ```
 
 📖 **[Full documentation →](https://Odeuius-agent.nousresearch.com/docs/)**

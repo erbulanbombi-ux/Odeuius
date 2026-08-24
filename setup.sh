@@ -18,6 +18,9 @@ fi
 
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install --editable .
+if [ -f my-hermes-agent/requirements.txt ]; then
+    .venv/bin/python -m pip install -r my-hermes-agent/requirements.txt
+fi
 
 if [ ! -f .env ]; then
     cat > .env <<'EOF'

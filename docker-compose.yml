@@ -5,8 +5,8 @@ services:
     env_file:
       - .env
     volumes:
-      - ./.odeuius:/workspace/.odeuius
       - ./:/workspace
+      - ./.odeuius:/workspace/.odeuius
     working_dir: /workspace
     entrypoint: ["python", "/app/run_agent.py"]
     command: ["--check-config"]

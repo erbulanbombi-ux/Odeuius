@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 from pathlib import Path
 
 from .agent import OdeuiusAgent
 from .config import Settings
+from .memory import SessionMemory
 
 
 def _approve(prompt: str) -> bool:
@@ -23,7 +25,8 @@ def main() -> int:
     if args.check_config:
         print(f"workspace: {settings.workspace}\nmodel: {settings.model}\nbase_url: {settings.base_url}\napi_key: {'configured' if settings.api_key else 'missing'}")
         return 0
-    agent = OdeuiusAgent(settings, session=args.session, approve=_approve)
+    session = args.session
+    agent = OdeuiusAgent(settings, session=session, approve=_approve)
     try:
         if args.message:
             print(agent.ask(args.message))
@@ -37,6 +40,29 @@ def main() -> int:
                 return 0
             if message in {"/exit", "/quit"}:
                 return 0
+            if message.startswith("/"):
+                command, _, value = message.partition(" ")
+                if command == "/new":
+                    session = value.strip() or datetime.now().strftime("session-%Y%m%d-%H%M%S")
+                    agent = OdeuiusAgent(settings, session=session, approve=_approve)
+                    print(f"Started session: {session}")
+                    continue
+                if command == "/reset":
+                    agent.memory.clear()
+                    print(f"Reset session: {session}")
+                    continue
+                if command == "/sessions":
+                    sessions = SessionMemory.list_sessions(settings.state_dir)
+                    print("\n".join(sessions) if sessions else "No saved sessions.")
+                    continue
+                if command == "/history":
+                    records = agent.memory.search(value) if value.strip() else agent.memory.load()
+                    for record in records:
+                        role = record.get("role", "unknown")
+                        content = record.get("content", "")
+                        if content:
+                            print(f"[{role}] {content}")
+                    continue
             if message:
                 print(f"odeuius> {agent.ask(message)}")
     except RuntimeError as error:

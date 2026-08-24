@@ -16,6 +16,9 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 
 & .venv\Scripts\python.exe -m pip install --upgrade pip
 & .venv\Scripts\python.exe -m pip install --editable .
+if (Test-Path "my-hermes-agent\requirements.txt") {
+    & .venv\Scripts\python.exe -m pip install -r my-hermes-agent\requirements.txt
+}
 
 if (-not (Test-Path ".env")) {
     @"

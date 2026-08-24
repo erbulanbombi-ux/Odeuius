@@ -28,6 +28,7 @@ class OdeuiusAgent:
                 answer = reply.get("content") or "Model returned an empty response."
                 self.memory.append({"role": "assistant", "content": answer})
                 return answer
+            self.memory.append(reply)
             for call in calls:
                 function = call.get("function") or {}
                 name = function.get("name")
@@ -42,4 +43,5 @@ class OdeuiusAgent:
                     arguments = {}
                 output = self.tools.call(name, arguments)
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": output})
+                self.memory.append({"role": "tool", "tool_call_id": call["id"], "content": output})
         return "Stopped after eight tool calls; please review the intermediate results."

@@ -44,6 +44,16 @@ class CoreTests(unittest.TestCase):
             memory = SessionMemory(root / ".state", "../unsafe/session")
             self.assertEqual(memory.path.parent, root / ".state" / "sessions")
 
+    def test_session_memory_can_list_search_and_clear_sessions(self) -> None:
+        with TemporaryDirectory() as directory:
+            state_dir = Path(directory) / ".state"
+            memory = SessionMemory(state_dir, "work")
+            memory.append({"role": "user", "content": "Find the deployment note"})
+            self.assertEqual(SessionMemory.list_sessions(state_dir), ["work"])
+            self.assertEqual(len(memory.search("deployment")), 1)
+            memory.clear()
+            self.assertEqual(SessionMemory.list_sessions(state_dir), [])
+
     def test_agent_completes_tool_call_loop(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -77,6 +87,7 @@ class CoreTests(unittest.TestCase):
             )
             agent.provider.complete = lambda messages, tools: next(replies)
             self.assertEqual(agent.ask("Read hello.txt"), "Read successfully.")
+            self.assertEqual(len(agent.memory.search("hello.txt")), 1)
 
 
 if __name__ == "__main__":
