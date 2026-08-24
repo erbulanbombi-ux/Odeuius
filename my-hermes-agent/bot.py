@@ -7,6 +7,7 @@ from core.llm_provider import LLMProvider
 from memory.db import MemoryDatabase
 from memory.file_memory import FileMemory
 from skills.execute_code import ExecuteCodeTool
+from telegram.error import InvalidToken
 
 
 async def create_agent() -> Agent:
@@ -50,4 +51,9 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except InvalidToken as exc:
+        raise RuntimeError(
+            "Telegram rejected TELEGRAM_BOT_TOKEN. Update the root .env file with the current BotFather token."
+        ) from exc
